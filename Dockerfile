@@ -1,4 +1,6 @@
-FROM python:3.15-slim AS dependencies
+FROM python:3.15-slim AS base
+
+FROM base AS dependencies
 
 WORKDIR /build
 
@@ -12,7 +14,7 @@ RUN rm -rf /var/lib/apt/lists/* \
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.11-slim AS runtime
+FROM base AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -28,6 +30,7 @@ RUN groupadd --gid 1000 app \
 COPY --from=dependencies /install/ /usr/local/
 
 COPY --chown=app:app requirements.txt VERSION README.md ./
+COPY --chown=app:app conf/settings.yaml.example conf/settings.schema.json ./conf/
 COPY --chown=app:app proof_of_heat ./proof_of_heat
 COPY --chown=app:app docs ./docs
 

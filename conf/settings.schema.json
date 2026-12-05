@@ -454,17 +454,11 @@
       "properties": {
         "crypto_usd": {
           "const": "mempool_space",
-          "enum": [
-            "mempool_space"
-          ],
           "title": "Crypto Usd",
           "type": "string"
         },
         "usd_fiat": {
           "const": "cbr",
-          "enum": [
-            "cbr"
-          ],
           "title": "Usd Fiat",
           "type": "string"
         }
@@ -577,9 +571,6 @@
         },
         "integration": {
           "const": "mempool_space",
-          "enum": [
-            "mempool_space"
-          ],
           "title": "Integration",
           "type": "string"
         },
