@@ -10,7 +10,8 @@ services:
       - ./proof_of_heat:/app/proof_of_heat
     environment:
       - PYTHONUNBUFFERED=1
-      - LOG_LEVEL=DEBUG
+      # Log levels: TRACE, DEBUG, INFO, WARNING, ERROR, CRITICAL, or NOTSET (all messages).
+      - LOG_LEVEL=INFO
       # Example for reverse proxy prefix deployment:
       - ROOT_PATH=/poh
     command: ["python", "-m", "proof_of_heat.main"]

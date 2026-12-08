@@ -240,6 +240,7 @@ class EconomicsPoller:
                     usd_fiat = _extract_cbr_usd_fiat(usd_fiat_payload, fiat)
                     payload["exchange_rate"]["usd_fiat"] = usd_fiat_payload
                 except Exception as exc:  # pragma: no cover - network fallback
+                    logger.debug("USD/%s fetch failed: %s (%s)", fiat, exc, type(exc).__name__)
                     payload["errors"].append(f"USD/{fiat} fetch failed: {exc}")
 
         if isinstance(hashprice_cfg, dict):
