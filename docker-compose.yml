@@ -2,6 +2,9 @@ services:
   app:
     build:
       context: .
+      args:
+        POH_BUILD_COMMIT: ${POH_BUILD_COMMIT:-}
+        POH_BUILD_TIME: ${POH_BUILD_TIME:-}
     ports:
       - "8000:8000"
     volumes:

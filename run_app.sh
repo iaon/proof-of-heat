@@ -19,6 +19,10 @@ if [ -z "$version" ]; then
     exit 1
 fi
 
-echo "Starting app with version: $version"
+POH_BUILD_COMMIT="$(git rev-parse --short=7 HEAD 2>/dev/null || true)"
+POH_BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+export POH_BUILD_COMMIT POH_BUILD_TIME
+
+echo "Building app version ${version}${POH_BUILD_COMMIT:+-${POH_BUILD_COMMIT}} at ${POH_BUILD_TIME}"
 
 exec docker compose up --build -d app

@@ -304,12 +304,13 @@ def test_health(tmp_path, monkeypatch):
 
 
 def test_ui_served(tmp_path, monkeypatch):
+    monkeypatch.delenv("POH_BUILD_TIME", raising=False)
     routes = build_routes(tmp_path, monkeypatch)
     resp = routes["/"](make_request("/"))
     assert resp.status_code == 200
     markup = resp.body.decode()
     assert "proof-of-heat MVP" in markup
-    assert "Version 1.2.3-testsha" in markup
+    assert "Version 1.2.3-testsha</footer>" in markup
 
 
 def test_status_page_served_without_navigation_links(tmp_path, monkeypatch):
@@ -361,6 +362,9 @@ def test_run_passes_custom_uvicorn_log_config(monkeypatch):
 
 
 def test_ui_respects_root_path(tmp_path, monkeypatch):
+    build_time = "2026-12-14 19:25:00 UTC"
+    monkeypatch.setenv("POH_BUILD_TIME", build_time)
+    version_label = f"Version 1.2.3-testsha · Built {build_time}"
     routes = build_routes(tmp_path, monkeypatch)
 
     ui_resp = routes["/"](make_request("/", root_path="/app"))
@@ -369,7 +373,7 @@ def test_ui_respects_root_path(tmp_path, monkeypatch):
     assert_nav_links(ui_markup, root_path="/app")
     assert 'id="control-inputs"' in ui_markup
     assert 'const rootPath = "/app";' in ui_markup
-    assert 'Version 1.2.3-testsha' in ui_markup
+    assert version_label in ui_markup
 
     status_page_resp = routes["/status-page"](make_request("/status-page", root_path="/app"))
     assert status_page_resp.status_code == 200
@@ -379,14 +383,14 @@ def test_ui_respects_root_path(tmp_path, monkeypatch):
     assert '/app/static/css/status_page.css' in status_page_markup
     assert '/app/static/js/status_page.js' in status_page_markup
     assert 'class="page-nav"' not in status_page_markup
-    assert 'Version 1.2.3-testsha' in status_page_markup
+    assert version_label in status_page_markup
 
     config_resp = routes["/config"](make_request("/config", root_path="/app"))
     assert config_resp.status_code == 200
     config_markup = config_resp.body.decode()
     assert_nav_links(config_markup, root_path="/app")
     assert 'const rootPath = "/app";' in config_markup
-    assert 'Version 1.2.3-testsha' in config_markup
+    assert version_label in config_markup
 
     metrics_resp = routes["/metrics"](make_request("/metrics", root_path="/app"))
     assert metrics_resp.status_code == 200
@@ -397,7 +401,7 @@ def test_ui_respects_root_path(tmp_path, monkeypatch):
     assert 'data-hours="1"' in metrics_markup
     assert 'data-hours="3"' in metrics_markup
     assert 'data-hours="24"' in metrics_markup
-    assert 'Version 1.2.3-testsha' in metrics_markup
+    assert version_label in metrics_markup
 
     economics_resp = routes["/economics"](make_request("/economics", root_path="/app"))
     assert economics_resp.status_code == 200
@@ -409,7 +413,7 @@ def test_ui_respects_root_path(tmp_path, monkeypatch):
     assert 'data-hours="1"' in economics_markup
     assert 'data-hours="3"' in economics_markup
     assert 'data-hours="24"' in economics_markup
-    assert 'Version 1.2.3-testsha' in economics_markup
+    assert version_label in economics_markup
 
     heating_curve_resp = routes["/heating-curve"](make_request("/heating-curve", root_path="/app"))
     assert heating_curve_resp.status_code == 200
@@ -419,13 +423,13 @@ def test_ui_respects_root_path(tmp_path, monkeypatch):
     assert 'Ft = S * (Tt - Ct)^exponent + O + Tt' in heating_curve_markup
     assert 'id="target-room-temp-c"' in heating_curve_markup
     assert 'id="offset"' in heating_curve_markup
-    assert 'Version 1.2.3-testsha' in heating_curve_markup
+    assert version_label in heating_curve_markup
 
     devices_resp = routes["/devices"](make_request("/devices", root_path="/app"))
     assert devices_resp.status_code == 200
     devices_markup = devices_resp.body.decode()
     assert_nav_links(devices_markup, root_path="/app")
-    assert 'Version 1.2.3-testsha' in devices_markup
+    assert version_label in devices_markup
 
     docs_resp = routes["/docs"](make_request("/docs", root_path="/app"))
     assert docs_resp.status_code == 200

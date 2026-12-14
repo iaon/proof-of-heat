@@ -34,6 +34,11 @@ COPY --chown=app:app conf/settings.yaml.example conf/settings.schema.json ./conf
 COPY --chown=app:app proof_of_heat ./proof_of_heat
 COPY --chown=app:app docs ./docs
 
+ARG POH_BUILD_COMMIT
+ARG POH_BUILD_TIME
+ENV POH_BUILD_COMMIT=${POH_BUILD_COMMIT} \
+    POH_BUILD_TIME=${POH_BUILD_TIME}
+
 USER 1000:1000
 
 EXPOSE 8000

@@ -43,4 +43,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Build Docker image
-        run: docker build --file "${{ matrix.dockerfile }}" .
+        shell: bash
+        run: |
+          build_args=()
+          if [[ "${{ matrix.dockerfile }}" == Dockerfile ]]; then
+            build_args+=(
+              --build-arg "POH_BUILD_COMMIT=$(git rev-parse --short=7 HEAD)"
+              --build-arg "POH_BUILD_TIME=$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            )
+          fi
+          docker build --file "${{ matrix.dockerfile }}" "${build_args[@]}" .

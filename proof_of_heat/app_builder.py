@@ -347,8 +347,10 @@ def create_app(
     *,
     logger: Any,
     app_version: str,
+    app_build_time: str = "",
 ) -> Any:
     logger.info("Starting proof-of-heat FastAPI app version %s", app_version)
+    version_label = f"{app_version} · Built {app_build_time}" if app_build_time else app_version
     config.ensure_data_dir()
     root_path = os.getenv("ROOT_PATH", "").rstrip("/")
 
@@ -426,7 +428,7 @@ def create_app(
             .replace("__ROOT_PATH_JSON__", json.dumps(request_root_path))
             .replace("__ROOT_PATH__", escape(request_root_path, quote=True))
             .replace("__STATIC_VERSION__", STATIC_VERSION)
-            .replace("__APP_VERSION__", escape(app_version, quote=True))
+            .replace("__APP_VERSION__", escape(version_label, quote=True))
         )
 
     def render_docs_markup(markup: str, request: Request) -> str:

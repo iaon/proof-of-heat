@@ -19,14 +19,17 @@ or dependency updates:
 ./run_app.sh
 ```
 
-The displayed app version is read directly from `VERSION` for local runs and
-containerized deploys. Update that file when you want to change what appears in
-startup logs and the UI footer.
+The app adds the short Git commit ID to the base version in `VERSION`, for
+example `0.1.3-feb7641`. Docker builds started by `run_app.sh` capture the
+commit ID and the UTC build time. The UI shows the build time next to the
+version when it is available.
 
 Alternatively, build the image without Compose:
 
 ```bash
-docker build -t proof-of-heat .
+docker build -t proof-of-heat \
+  --build-arg "POH_BUILD_COMMIT=$(git rev-parse --short=7 HEAD)" \
+  --build-arg "POH_BUILD_TIME=$(date -u '+%Y-%m-%d %H:%M:%S UTC')" .
 docker run --rm -p 8000:8000 -v $(pwd)/data:/app/data proof-of-heat
 ```
 

@@ -21,4 +21,7 @@ targets:
             cd /opt/proof-of-heat
             git fetch origin main
             git reset --hard origin/main
+            POH_BUILD_COMMIT="$(git rev-parse --short=7 HEAD)"
+            POH_BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            export POH_BUILD_COMMIT POH_BUILD_TIME
             docker compose up --build -d

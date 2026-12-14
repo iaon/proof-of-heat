@@ -242,6 +242,7 @@ def create_app(config: AppConfig = DEFAULT_CONFIG) -> FastAPI:
         deps,
         logger=logger,
         app_version=APP_VERSION,
+        app_build_time=os.getenv("POH_BUILD_TIME", "").strip(),
     )
 
 
